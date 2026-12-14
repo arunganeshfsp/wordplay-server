@@ -2,6 +2,25 @@
 
 const TEXT = ["word", "meaning", "category", "example", "answer"];
 
+const MAX_MORE = 9;
+
+// Extra sentences arrive as free-form JSON, so rebuild them from the two fields the app knows.
+const moreSentences = (record) => {
+    const list = JSON.parse(record.getString("moreSentences") || "null") || [];
+    if (!Array.isArray(list)) throw new BadRequestError("The extra sentences couldn't be read.");
+    if (list.length > MAX_MORE) throw new BadRequestError(`A word can have at most ${MAX_MORE + 1} sentences.`);
+    const seen = [record.getString("example").toLowerCase()];
+    return list.map((item) => {
+        const text = (value) => typeof value === "string" ? value.trim() : "";
+        const example = text(item && item.example), answer = text(item && item.answer);
+        if (!/^[^_]*____[^_]*$/.test(example)) throw new BadRequestError("Every sentence needs exactly one blank, written as ____.");
+        if (example.length > 512 || answer.length > 128) throw new BadRequestError("One of the extra sentences or its answer is too long.");
+        if (seen.includes(example.toLowerCase())) throw new BadRequestError(`This sentence is there twice: ${example}`);
+        seen.push(example.toLowerCase());
+        return { example: example, answer: answer };
+    });
+};
+
 const isApprover = (auth) => auth.getString("role") === "approver";
 
 const find = (app, collection, filter, params) => {
@@ -46,13 +65,14 @@ const publish = (app, submission) => {
         word.set("id", newId(app, submission.getString("word")));
         submission.set("target", word.id);
     }
-    TEXT.concat(["informal", "deleted"]).forEach((field) => word.set(field, submission.get(field)));
+    TEXT.concat(["moreSentences", "informal", "deleted"]).forEach((field) => word.set(field, submission.get(field)));
     app.save(word);
 };
 
 // Runs inside a transaction: the word and the submission change together or not at all.
 const prepare = (app, record, auth, isNew) => {
     TEXT.forEach((field) => record.set(field, record.getString(field).trim()));
+    record.set("moreSentences", moreSentences(record));
     const asked = record.getString("status");
     if (isNew) {
         record.set("submittedBy", auth.id);

@@ -14,6 +14,14 @@ header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; back
 #signin form { margin-top: 16px; }
 form { display: grid; gap: 14px; }
 label { display: grid; gap: 4px; font-weight: 600; font-size: .92rem; }
+fieldset { display: grid; gap: 10px; margin: 0; padding: 12px; min-width: 0; border: 1px solid var(--line); border-radius: 10px; }
+fieldset .note { margin: 0; }
+legend { padding: 0 6px; font-weight: 600; font-size: .92rem; }
+#more, .sentence { display: grid; gap: 10px; }
+.sentence { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.sentence .actions { margin: 0; justify-content: flex-start; }
+#more:empty { display: none; }
+#add-sentence { justify-self: start; }
 label small, .note { color: var(--soft); font-weight: 400; font-size: .88rem; }
 .check { display: flex; align-items: center; gap: 8px; }
 .check input { width: 20px; height: 20px; }
@@ -44,6 +52,6 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 #blank { justify-self: start; margin-top: -6px; }
 .error { margin: 0; color: var(--bad); font-size: .92rem; }
 .error:empty, #preview:empty { display: none; }
-#preview { margin: 0; }
+#preview { margin: 0; white-space: pre-line; }
 #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); margin: 0; padding: 10px 16px; max-width: calc(100vw - 32px); color: var(--bg); background: var(--text); border-radius: 8px; }
 #toast:empty { display: none; }

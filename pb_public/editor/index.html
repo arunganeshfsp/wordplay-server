@@ -53,6 +53,12 @@
     <button type="button" id="blank" class="quiet">Insert blank</button>
     <label>Answer, only if it differs from the word <input name="answer" maxlength="128" autocomplete="off">
       <small>For example, "nagging" when the word is "Nag".</small></label>
+    <fieldset>
+      <legend>More sentences (optional)</legend>
+      <p class="note">Each one is another question for this word. The app uses a different one each time.</p>
+      <div id="more"></div>
+      <button type="button" id="add-sentence" class="quiet">Add a sentence</button>
+    </fieldset>
     <label class="check"><input name="informal" type="checkbox"> Informal or slang</label>
     <p id="preview" class="note"></p>
     <p class="error" role="alert"></p>

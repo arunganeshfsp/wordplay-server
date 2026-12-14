@@ -1,7 +1,9 @@
 "use strict";
 
 const $ = (selector) => document.querySelector(selector);
-const FIELDS = { word: "Word", meaning: "Meaning", category: "Category", example: "Example", answer: "Answer", informal: "Informal", deleted: "Hidden" };
+const FIELDS = { word: "Word", meaning: "Meaning", category: "Category", example: "Example", answer: "Answer", moreSentences: "More sentences", informal: "Informal", deleted: "Hidden" };
+const ONE_BLANK = /^[^_]*____[^_]*$/;
+const MAX_MORE = 9;
 const KEY = "wordplay-session";
 
 let session = null;
@@ -103,6 +105,8 @@ async function refresh() {
     session = { ...session, token: result.token, role: result.record.role };
     sessionStorage.setItem(KEY, JSON.stringify(session));
     [words, submissions] = await Promise.all([all("words", { sort: "word" }), all("submissions", { sort: "-created" })]);
+    // Empty until someone adds a second sentence.
+    for (const item of [...words, ...submissions]) item.moreSentences = (item.moreSentences || []).filter((more) => more && typeof more.example === "string");
     words.sort((a, b) => a.word.localeCompare(b.word));
     $("#categories").replaceChildren(...[...new Set(words.map((word) => word.category))].sort().map((value) => el("option", { value })));
     render();
@@ -114,7 +118,8 @@ async function refresh() {
 // --- Lists ---
 
 const pending = () => submissions.filter((item) => item.status === "pending");
-const filled = (item) => item.example.replace("____", item.answer || item.word.toLowerCase());
+const sentences = (item) => [{ example: item.example, answer: item.answer }, ...item.moreSentences]
+  .map(({ example, answer }) => example.replace("____", () => answer || item.word.toLowerCase()));
 const button = (label, onclick, className = "") => el("button", { type: "button", onclick, className }, label);
 const tag = (text) => el("span", { className: "tag" }, text);
 
@@ -124,12 +129,23 @@ function wordRow(word) {
     el("div", {}, el("span", { className: "title" }, word.word), tag(word.category),
       word.informal ? tag("Informal") : null, word.deleted ? tag("Hidden") : null, waiting ? tag("Change waiting") : null),
     el("p", {}, word.meaning),
-    el("p", { className: "note" }, filled(word)),
+    ...sentences(word).map((text) => el("p", { className: "note" }, text)),
     waiting ? null : el("div", { className: "actions" },
       button(word.deleted ? "Show again" : "Hide", () => toggleHidden(word), "quiet"),
       button("Edit", () => openEditor(word, null))));
 }
 
+const lines = (value) => value.map(({ example, answer }) => answer ? `${example} (answer: ${answer})` : example);
+
+// One line per sentence, so a reviewer sees which were added and which were taken away.
+function sentenceChanges(before, after) {
+  const [old, now] = [lines(before), lines(after)];
+  return [...old.filter((line) => !now.includes(line)).map((line) => el("div", {}, el("del", {}, line))),
+    ...now.map((line) => el("div", {}, old.includes(line) ? line : el("ins", {}, line)))];
+}
+
+const same = (a, b) => Array.isArray(a) ? JSON.stringify(lines(a)) === JSON.stringify(lines(b)) : a === b;
+const isEmpty = (value) => Array.isArray(value) ? !value.length : !value;
 const show = (value) => value === true ? "Yes" : value === false ? "No" : value || "(empty)";
 
 function submissionRow(item) {
@@ -137,8 +153,12 @@ function submissionRow(item) {
   const kind = !item.target || (item.status !== "pending" && !live) ? "" : item.deleted ? "Hide" : "Change";
   const details = el("dl");
   for (const [field, label] of Object.entries(FIELDS)) {
-    const changed = live && live[field] !== item[field];
-    if (live ? !changed : !item[field]) continue;
+    const changed = live && !same(live[field], item[field]);
+    if (live ? !changed : isEmpty(item[field])) continue;
+    if (field === "moreSentences") {
+      details.append(el("dt", {}, label), el("dd", {}, ...(live ? sentenceChanges(live[field], item[field]) : lines(item[field]).map((line) => el("div", {}, line)))));
+      continue;
+    }
     details.append(el("dt", {}, label),
       changed ? el("dd", {}, el("del", {}, show(live[field])), " ", el("ins", {}, show(item[field]))) : el("dd", {}, show(item[field])));
   }
@@ -219,6 +239,9 @@ function openEditor(item, submission) {
   form.reset();
   formError.textContent = "";
   for (const field of ["word", "meaning", "category", "example", "answer"]) form[field].value = item ? item[field] : "";
+  $("#more").replaceChildren();
+  for (const sentence of item ? item.moreSentences : []) addSentence(sentence);
+  $("#add-sentence").disabled = $("#more").childElementCount >= MAX_MORE;
   form.informal.checked = !!item && item.informal;
   form.querySelector("h2").textContent = item ? `Edit "${item.word}"` : "Add a word";
   $("#save").textContent = submission ? "Save changes" : isApprover() ? "Publish" : "Send for approval";
@@ -227,32 +250,72 @@ function openEditor(item, submission) {
   form.word.focus();
 }
 
+const clean = (input) => input.value.trim().replace(/\s+/g, " ");
+
+function addSentence({ example, answer }) {
+  const text = el("textarea", { maxLength: 512, rows: 2, value: example });
+  const fill = el("input", { maxLength: 128, autocomplete: "off", value: answer });
+  const row = el("div", { className: "sentence" },
+    el("label", {}, "Sentence", text),
+    el("label", {}, "Answer, only if it differs from the word", fill),
+    el("div", { className: "actions" },
+      button("Insert blank", () => insertBlank(text), "quiet"),
+      button("Remove", () => {
+        row.remove();
+        $("#add-sentence").disabled = false;
+        $("#add-sentence").focus();
+        preview();
+      }, "quiet danger")));
+  $("#more").append(row);
+  return text;
+}
+
+const sentenceRows = () => [...$("#more").children].map((row) => ({ text: row.querySelector("textarea"), answer: row.querySelector("input") }));
+
 function entered() {
-  const value = Object.fromEntries(["word", "meaning", "category", "example", "answer"].map((field) => [field, form[field].value.trim().replace(/\s+/g, " ")]));
-  return { ...value, informal: form.informal.checked, deleted: editing.deleted };
+  const value = Object.fromEntries(["word", "meaning", "category", "example", "answer"].map((field) => [field, clean(form[field])]));
+  // Rows left completely empty are simply not sent.
+  const moreSentences = sentenceRows().map((row) => ({ example: clean(row.text), answer: clean(row.answer) })).filter((row) => row.example || row.answer);
+  return { ...value, moreSentences, informal: form.informal.checked, deleted: editing.deleted };
 }
 
 function problemWith(value) {
   const missing = ["word", "meaning", "category", "example"].find((field) => !value[field]);
-  if (missing) return [missing, `${FIELDS[missing]} is empty.`];
-  if (!/^[^_]*____[^_]*$/.test(value.example)) return ["example", "The sentence needs exactly one blank, written as ____ (four underscores)."];
+  if (missing) return [form[missing], `${FIELDS[missing]} is empty.`];
+  const oneBlank = "The sentence needs exactly one blank, written as ____ (four underscores).";
+  if (!ONE_BLANK.test(value.example)) return [form.example, oneBlank];
+  const seen = [value.example.toLowerCase()];
+  for (const row of sentenceRows()) {
+    const example = clean(row.text).toLowerCase();
+    if (!example && !clean(row.answer)) continue;
+    if (!ONE_BLANK.test(example)) return [row.text, oneBlank];
+    if (seen.includes(example)) return [row.text, "This sentence is already there."];
+    seen.push(example);
+  }
   return null;
 }
 
 function preview() {
   const value = entered();
-  $("#preview").textContent = value.word && /^[^_]*____[^_]*$/.test(value.example) ? `Reads as: ${filled(value)}` : "";
+  $("#preview").textContent = value.word && [value, ...value.moreSentences].every((item) => ONE_BLANK.test(item.example))
+    ? `Reads as: ${sentences(value).join("\n")}` : "";
 }
 
 form.oninput = preview;
 $("#add").onclick = () => openEditor(null, null);
 $("#cancel").onclick = () => $("#editor").close();
-$("#blank").onclick = () => {
-  const box = form.example;
+$("#add-sentence").onclick = () => {
+  addSentence({ example: "", answer: "" }).focus();
+  $("#add-sentence").disabled = $("#more").childElementCount >= MAX_MORE;
+  preview();
+};
+$("#blank").onclick = () => insertBlank(form.example);
+
+function insertBlank(box) {
   box.setRangeText("____", box.selectionStart, box.selectionEnd, "end");
   box.focus();
   preview();
-};
+}
 
 form.onsubmit = async (event) => {
   event.preventDefault();
@@ -260,7 +323,7 @@ form.onsubmit = async (event) => {
   const problem = problemWith(value);
   if (problem) {
     formError.textContent = problem[1];
-    form[problem[0]].focus();
+    problem[0].focus();
     return;
   }
   formError.textContent = "";

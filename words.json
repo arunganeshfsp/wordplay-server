@@ -1,0 +1,602 @@
+[
+  {
+    "id": "lanky",
+    "word": "Lanky",
+    "meaning": "tall and thin",
+    "category": "Body",
+    "example": "The ____ teenager had to duck under the doorway.",
+    "answer": "",
+    "informal": false,
+    "position": 1
+  },
+  {
+    "id": "tubby",
+    "word": "Tubby",
+    "meaning": "short and fat",
+    "category": "Body",
+    "example": "The ____ little puppy waddled across the room.",
+    "answer": "",
+    "informal": false,
+    "position": 2
+  },
+  {
+    "id": "flabby",
+    "word": "Flabby",
+    "meaning": "soft and loose (muscle)",
+    "category": "Body",
+    "example": "After months without exercise, his arms became ____.",
+    "answer": "",
+    "informal": false,
+    "position": 3
+  },
+  {
+    "id": "hefty",
+    "word": "Hefty",
+    "meaning": "large and strong; (of money) large",
+    "category": "Body",
+    "example": "The ____ wrestler lifted the bag easily.",
+    "answer": "",
+    "informal": false,
+    "position": 4
+  },
+  {
+    "id": "grumpy",
+    "word": "Grumpy",
+    "meaning": "easily irritated, bad-tempered",
+    "category": "Body",
+    "example": "He is always ____ before his morning coffee.",
+    "answer": "",
+    "informal": false,
+    "position": 5
+  },
+  {
+    "id": "grubby",
+    "word": "Grubby",
+    "meaning": "dirty",
+    "category": "Body",
+    "example": "The mechanic's hands were ____ with grease.",
+    "answer": "",
+    "informal": false,
+    "position": 6
+  },
+  {
+    "id": "spunky",
+    "word": "Spunky",
+    "meaning": "brave and determined",
+    "category": "Body",
+    "example": "The ____ girl refused to give up the race.",
+    "answer": "",
+    "informal": false,
+    "position": 7
+  },
+  {
+    "id": "pragmatic",
+    "word": "Pragmatic",
+    "meaning": "practical, focused on what works",
+    "category": "Personality",
+    "example": "Let's take a ____ approach and ship the simpler fix.",
+    "answer": "",
+    "informal": false,
+    "position": 8
+  },
+  {
+    "id": "dogmatic",
+    "word": "Dogmatic",
+    "meaning": "insisting one's opinions are right",
+    "category": "Personality",
+    "example": "He is so ____ that he never listens to other views.",
+    "answer": "",
+    "informal": false,
+    "position": 9
+  },
+  {
+    "id": "chaotic",
+    "word": "Chaotic",
+    "meaning": "completely disordered and confused",
+    "category": "Personality",
+    "example": "The station was ____ during the festival rush.",
+    "answer": "",
+    "informal": false,
+    "position": 10
+  },
+  {
+    "id": "charismatic",
+    "word": "Charismatic",
+    "meaning": "attractive and impressive to others",
+    "category": "Personality",
+    "example": "The ____ speaker held the audience's attention.",
+    "answer": "",
+    "informal": false,
+    "position": 11
+  },
+  {
+    "id": "diplomatic",
+    "word": "Diplomatic",
+    "meaning": "tactful in dealing with people",
+    "category": "Personality",
+    "example": "She gave a ____ reply that upset no one.",
+    "answer": "",
+    "informal": false,
+    "position": 12
+  },
+  {
+    "id": "sedentary",
+    "word": "Sedentary",
+    "meaning": "involving a lot of sitting",
+    "category": "Jobs & Money",
+    "example": "A desk job is a ____ job.",
+    "answer": "",
+    "informal": false,
+    "position": 13
+  },
+  {
+    "id": "menial",
+    "word": "Menial",
+    "meaning": "unskilled, low-status (work)",
+    "category": "Jobs & Money",
+    "example": "He took ____ jobs to pay for college.",
+    "answer": "",
+    "informal": false,
+    "position": 14
+  },
+  {
+    "id": "exorbitant",
+    "word": "Exorbitant",
+    "meaning": "very expensive",
+    "category": "Jobs & Money",
+    "example": "₹500 for a coffee is ____.",
+    "answer": "",
+    "informal": false,
+    "position": 15
+  },
+  {
+    "id": "meagre",
+    "word": "Meagre",
+    "meaning": "very little, not enough",
+    "category": "Jobs & Money",
+    "example": "They lived on a ____ income.",
+    "answer": "",
+    "informal": false,
+    "position": 16
+  },
+  {
+    "id": "stupendous",
+    "word": "Stupendous",
+    "meaning": "excellent, amazing",
+    "category": "Jobs & Money",
+    "example": "Her performance was ____.",
+    "answer": "",
+    "informal": false,
+    "position": 17
+  },
+  {
+    "id": "devastate",
+    "word": "Devastate",
+    "meaning": "to destroy completely",
+    "category": "Negative",
+    "example": "The cyclone will ____ the coastal villages.",
+    "answer": "",
+    "informal": false,
+    "position": 18
+  },
+  {
+    "id": "detrimental",
+    "word": "Detrimental",
+    "meaning": "harmful",
+    "category": "Negative",
+    "example": "Smoking is ____ to your health.",
+    "answer": "",
+    "informal": false,
+    "position": 19
+  },
+  {
+    "id": "indolent",
+    "word": "Indolent",
+    "meaning": "lazy",
+    "category": "Negative",
+    "example": "The ____ student never did his homework.",
+    "answer": "",
+    "informal": false,
+    "position": 20
+  },
+  {
+    "id": "futile",
+    "word": "Futile",
+    "meaning": "useless, pointless",
+    "category": "Negative",
+    "example": "Arguing with him is ____.",
+    "answer": "",
+    "informal": false,
+    "position": 21
+  },
+  {
+    "id": "deteriorate",
+    "word": "Deteriorate",
+    "meaning": "to become worse",
+    "category": "Negative",
+    "example": "His health began to ____ after the injury.",
+    "answer": "",
+    "informal": false,
+    "position": 22
+  },
+  {
+    "id": "scorching",
+    "word": "Scorching",
+    "meaning": "extremely hot",
+    "category": "Weather",
+    "example": "Madurai has a ____ summer.",
+    "answer": "",
+    "informal": false,
+    "position": 23
+  },
+  {
+    "id": "frigging",
+    "word": "Frigging",
+    "meaning": "(informal, mildly rude) very, annoyingly",
+    "category": "Weather",
+    "example": "It's ____ cold in Ooty tonight.",
+    "answer": "",
+    "informal": true,
+    "position": 24
+  },
+  {
+    "id": "incessant",
+    "word": "Incessant",
+    "meaning": "continuous, never stopping",
+    "category": "Weather",
+    "example": "The ____ rain flooded the streets.",
+    "answer": "",
+    "informal": false,
+    "position": 25
+  },
+  {
+    "id": "intermittent",
+    "word": "Intermittent",
+    "meaning": "stopping and starting",
+    "category": "Weather",
+    "example": "We had ____ showers all afternoon.",
+    "answer": "",
+    "informal": false,
+    "position": 26
+  },
+  {
+    "id": "gorgeous",
+    "word": "Gorgeous",
+    "meaning": "beautiful",
+    "category": "Weather",
+    "example": "What ____ weather for a picnic!",
+    "answer": "",
+    "informal": false,
+    "position": 27
+  },
+  {
+    "id": "precarious",
+    "word": "Precarious",
+    "meaning": "unstable, uncertain",
+    "category": "Weather",
+    "example": "The climber was in a ____ position on the ledge.",
+    "answer": "",
+    "informal": false,
+    "position": 28
+  },
+  {
+    "id": "breezy",
+    "word": "Breezy",
+    "meaning": "pleasantly windy",
+    "category": "Weather",
+    "example": "It was a cool, ____ evening on the beach.",
+    "answer": "",
+    "informal": false,
+    "position": 29
+  },
+  {
+    "id": "meticulous",
+    "word": "Meticulous",
+    "meaning": "very careful about details",
+    "category": "Behaviour",
+    "example": "She is ____ in her code reviews.",
+    "answer": "",
+    "informal": false,
+    "position": 30
+  },
+  {
+    "id": "altercation",
+    "word": "Altercation",
+    "meaning": "a noisy argument",
+    "category": "Behaviour",
+    "example": "The two drivers had an ____ after the accident.",
+    "answer": "",
+    "informal": false,
+    "position": 31
+  },
+  {
+    "id": "brawl",
+    "word": "Brawl",
+    "meaning": "a rough physical fight",
+    "category": "Behaviour",
+    "example": "The argument turned into a ____ outside the bar.",
+    "answer": "",
+    "informal": false,
+    "position": 32
+  },
+  {
+    "id": "nudge",
+    "word": "Nudge",
+    "meaning": "a gentle push or encouragement",
+    "category": "Behaviour",
+    "example": "My friend gave me a ____ to apply for the job.",
+    "answer": "",
+    "informal": false,
+    "position": 33
+  },
+  {
+    "id": "obnoxious",
+    "word": "Obnoxious",
+    "meaning": "extremely unpleasant",
+    "category": "Behaviour",
+    "example": "His loud, rude behaviour was ____.",
+    "answer": "",
+    "informal": false,
+    "position": 34
+  },
+  {
+    "id": "excruciating",
+    "word": "Excruciating",
+    "meaning": "extremely painful",
+    "category": "Behaviour",
+    "example": "The toothache was ____.",
+    "answer": "",
+    "informal": false,
+    "position": 35
+  },
+  {
+    "id": "mock",
+    "word": "Mock",
+    "meaning": "to make fun of",
+    "category": "Behaviour",
+    "example": "Don't ____ others for their accent.",
+    "answer": "",
+    "informal": false,
+    "position": 36
+  },
+  {
+    "id": "nag",
+    "word": "Nag",
+    "meaning": "to annoy by repeated asking",
+    "category": "Behaviour",
+    "example": "Please stop ____ me about the bill.",
+    "answer": "nagging",
+    "informal": false,
+    "position": 37
+  },
+  {
+    "id": "daunt",
+    "word": "Daunt",
+    "meaning": "to discourage",
+    "category": "Behaviour",
+    "example": "The huge syllabus didn't ____ her.",
+    "answer": "",
+    "informal": false,
+    "position": 38
+  },
+  {
+    "id": "strive",
+    "word": "Strive",
+    "meaning": "to try very hard",
+    "category": "Behaviour",
+    "example": "I ____ to improve my English every day.",
+    "answer": "",
+    "informal": false,
+    "position": 39
+  },
+  {
+    "id": "inculcate",
+    "word": "Inculcate",
+    "meaning": "to fix an idea firmly in someone's mind",
+    "category": "Behaviour",
+    "example": "Parents ____ good values in children.",
+    "answer": "",
+    "informal": false,
+    "position": 40
+  },
+  {
+    "id": "famished",
+    "word": "Famished",
+    "meaning": "very hungry",
+    "category": "Jobs & Money",
+    "example": "After skipping lunch, I was ____.",
+    "answer": "",
+    "informal": false,
+    "position": 41
+  },
+  {
+    "id": "parched",
+    "word": "Parched",
+    "meaning": "very thirsty; very dry",
+    "category": "Jobs & Money",
+    "example": "After the trek, my throat was ____.",
+    "answer": "",
+    "informal": false,
+    "position": 42
+  },
+  {
+    "id": "affluent",
+    "word": "Affluent",
+    "meaning": "very rich",
+    "category": "Jobs & Money",
+    "example": "Only ____ families live in that area.",
+    "answer": "",
+    "informal": false,
+    "position": 43
+  },
+  {
+    "id": "penurious",
+    "word": "Penurious",
+    "meaning": "very poor",
+    "category": "Jobs & Money",
+    "example": "The ____ farmer couldn't afford seeds.",
+    "answer": "",
+    "informal": false,
+    "position": 44
+  },
+  {
+    "id": "parsimonious",
+    "word": "Parsimonious",
+    "meaning": "unwilling to spend money",
+    "category": "Jobs & Money",
+    "example": "He is too ____ to buy anyone a tea.",
+    "answer": "",
+    "informal": false,
+    "position": 45
+  },
+  {
+    "id": "nebulous",
+    "word": "Nebulous",
+    "meaning": "vague, unclear",
+    "category": "Character",
+    "example": "The project requirements are still ____.",
+    "answer": "",
+    "informal": false,
+    "position": 46
+  },
+  {
+    "id": "innocuous",
+    "word": "Innocuous",
+    "meaning": "harmless",
+    "category": "Character",
+    "example": "It was an ____ question, but she got angry.",
+    "answer": "",
+    "informal": false,
+    "position": 47
+  },
+  {
+    "id": "grizzle",
+    "word": "Grizzle",
+    "meaning": "to complain or whine",
+    "category": "Character",
+    "example": "The tired child began to ____.",
+    "answer": "",
+    "informal": false,
+    "position": 48
+  },
+  {
+    "id": "humongous",
+    "word": "Humongous",
+    "meaning": "extremely large",
+    "category": "Character",
+    "example": "They built a ____ shopping mall.",
+    "answer": "",
+    "informal": false,
+    "position": 49
+  },
+  {
+    "id": "magnanimous",
+    "word": "Magnanimous",
+    "meaning": "generous and forgiving",
+    "category": "Character",
+    "example": "He was ____ in victory and praised his rival.",
+    "answer": "",
+    "informal": false,
+    "position": 50
+  },
+  {
+    "id": "strenuous",
+    "word": "Strenuous",
+    "meaning": "needing great effort, tiring",
+    "category": "Character",
+    "example": "Avoid ____ exercise after surgery.",
+    "answer": "",
+    "informal": false,
+    "position": 51
+  },
+  {
+    "id": "stoical",
+    "word": "Stoical",
+    "meaning": "enduring pain without complaining",
+    "category": "Character",
+    "example": "She remained ____ through the illness.",
+    "answer": "",
+    "informal": false,
+    "position": 52
+  },
+  {
+    "id": "industrious",
+    "word": "Industrious",
+    "meaning": "hard-working",
+    "category": "Character",
+    "example": "The ____ team finished the release early.",
+    "answer": "",
+    "informal": false,
+    "position": 53
+  },
+  {
+    "id": "enterprising",
+    "word": "Enterprising",
+    "meaning": "showing initiative and new ideas",
+    "category": "Character",
+    "example": "An ____ student started a business from his hostel.",
+    "answer": "",
+    "informal": false,
+    "position": 54
+  },
+  {
+    "id": "enigmatic",
+    "word": "Enigmatic",
+    "meaning": "mysterious, hard to understand",
+    "category": "Character",
+    "example": "The Mona Lisa has an ____ smile.",
+    "answer": "",
+    "informal": false,
+    "position": 55
+  },
+  {
+    "id": "indigenous",
+    "word": "Indigenous",
+    "meaning": "native to a place",
+    "category": "Origin",
+    "example": "Neem is ____ to India.",
+    "answer": "",
+    "informal": false,
+    "position": 56
+  },
+  {
+    "id": "exotic",
+    "word": "Exotic",
+    "meaning": "from a foreign country, unusual",
+    "category": "Origin",
+    "example": "The shop sells ____ fruits like kiwi.",
+    "answer": "",
+    "informal": false,
+    "position": 57
+  },
+  {
+    "id": "fidget",
+    "word": "Fidget",
+    "meaning": "to make small restless movements",
+    "category": "Origin",
+    "example": "He began to ____ nervously before the interview.",
+    "answer": "",
+    "informal": false,
+    "position": 58
+  },
+  {
+    "id": "prevaricate",
+    "word": "Prevaricate",
+    "meaning": "to avoid giving a direct answer",
+    "category": "Origin",
+    "example": "Stop ____ and tell me the truth.",
+    "answer": "prevaricating",
+    "informal": false,
+    "position": 59
+  },
+  {
+    "id": "lament",
+    "word": "Lament",
+    "meaning": "to express deep sorrow",
+    "category": "Origin",
+    "example": "They ____ the loss of their old home.",
+    "answer": "",
+    "informal": false,
+    "position": 60
+  }
+]

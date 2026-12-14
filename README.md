@@ -1,6 +1,6 @@
 # WordPlay server
 
-The word backend for the WordPlay app: a [PocketBase](https://pocketbase.io) table that anyone can read and only the admin can change.
+The word backend for the WordPlay app: a [PocketBase](https://pocketbase.io) table that anyone can read, with a page where approved people add and edit words.
 
 ## Install or update
 
@@ -12,6 +12,20 @@ sudo bash wordplay-server/setup.sh words.example.com
 ```
 
 To update, run `git pull` in the folder, then `setup.sh` again. Existing words and dashboard edits are kept.
+
+## Word-entry page
+
+`https://<domain>/editor/` lets people add, edit and hide words with their own login. Editors' changes wait until an approver accepts them; approvers' own changes go live at once. Nothing is ever deleted for good.
+
+Manage logins on the server:
+
+```bash
+wordplay-admin add-editor "Name" name@example.com            # an editor
+wordplay-admin add-editor "Name" name@example.com approver   # an approver
+wordplay-admin disable-editor name@example.com
+```
+
+`add-editor` prints a new password once; run it again to replace a lost one.
 
 ## Dashboard
 

@@ -1,0 +1,292 @@
+"use strict";
+
+const $ = (selector) => document.querySelector(selector);
+const FIELDS = { word: "Word", meaning: "Meaning", category: "Category", example: "Example", answer: "Answer", informal: "Informal", deleted: "Hidden" };
+const KEY = "wordplay-session";
+
+let session = null;
+try { session = JSON.parse(sessionStorage.getItem(KEY)); } catch { /* sign in again */ }
+let words = [];
+let submissions = [];
+let tab = "words";
+let editing = null;
+
+const isApprover = () => session.role === "approver";
+
+// Everything people typed is added as text, never as HTML.
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter((child) => child !== null && child !== ""));
+  return node;
+}
+
+class ApiError extends Error {}
+
+async function api(method, path, body) {
+  let response;
+  try {
+    response = await fetch(`/api/collections/${path}`, {
+      method,
+      cache: "no-store",
+      headers: { ...(body && { "Content-Type": "application/json" }), ...(session && { Authorization: session.token }) },
+      body: body && JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError("Can't reach the server. Check your connection and try again.");
+  }
+  if (response.status === 429) throw new ApiError("Too many tries. Wait a minute, then try again.");
+  const data = await response.json().catch(() => ({}));
+  if (response.ok) return data;
+  if (response.status === 401 && session) {
+    signOut();
+    throw new ApiError("Please sign in again.");
+  }
+  const fields = Object.entries(data.data || {}).map(([field, problem]) => `${FIELDS[field] || field}: ${problem.message}`);
+  throw new ApiError(fields.join(" ") || data.message || "Something went wrong. Try again.");
+}
+
+async function all(path, query) {
+  const rows = [];
+  for (let page = 1; ; page++) {
+    const result = await api("GET", `${path}/records?${new URLSearchParams({ ...query, perPage: 500, page })}`);
+    rows.push(...result.items);
+    if (page >= result.totalPages) return rows;
+  }
+}
+
+// --- Session ---
+
+function signOut() {
+  session = null;
+  words = [];
+  submissions = [];
+  sessionStorage.removeItem(KEY);
+  if ($("#editor").open) $("#editor").close();
+  $("#home").hidden = true;
+  $("#signin").hidden = false;
+}
+
+$("#signout").onclick = signOut;
+
+$("#signin-form").onsubmit = async (event) => {
+  event.preventDefault();
+  const form = event.target;
+  const error = form.querySelector(".error");
+  error.textContent = "";
+  const button = form.querySelector("button");
+  button.disabled = true;
+  try {
+    const result = await api("POST", "editors/auth-with-password", { identity: form.email.value.trim(), password: form.password.value });
+    session = { token: result.token, id: result.record.id, name: result.record.name, role: result.record.role };
+    sessionStorage.setItem(KEY, JSON.stringify(session));
+    form.reset();
+    await start();
+  } catch (problem) {
+    error.textContent = problem.message === "Failed to authenticate." ? "That email or password isn't right." : problem.message;
+  } finally {
+    button.disabled = false;
+  }
+};
+
+async function start() {
+  $("#signin").hidden = true;
+  $("#home").hidden = false;
+  $("#who").textContent = `${session.name}${isApprover() ? " (approver)" : ""}`;
+  tab = isApprover() ? "waiting" : "words";
+  await refresh();
+}
+
+async function refresh() {
+  try {
+    // A disabled account gets empty lists rather than an error, so ask for a fresh session first.
+    const result = await api("POST", "editors/auth-refresh");
+    session = { ...session, token: result.token, role: result.record.role };
+    sessionStorage.setItem(KEY, JSON.stringify(session));
+    [words, submissions] = await Promise.all([all("words", { sort: "word" }), all("submissions", { sort: "-created" })]);
+    words.sort((a, b) => a.word.localeCompare(b.word));
+    $("#categories").replaceChildren(...[...new Set(words.map((word) => word.category))].sort().map((value) => el("option", { value })));
+    render();
+  } catch (problem) {
+    toast(problem.message);
+  }
+}
+
+// --- Lists ---
+
+const pending = () => submissions.filter((item) => item.status === "pending");
+const filled = (item) => item.example.replace("____", item.answer || item.word.toLowerCase());
+const button = (label, onclick, className = "") => el("button", { type: "button", onclick, className }, label);
+const tag = (text) => el("span", { className: "tag" }, text);
+
+function wordRow(word) {
+  const waiting = pending().some((item) => item.target === word.id);
+  return el("li", {},
+    el("div", {}, el("span", { className: "title" }, word.word), tag(word.category),
+      word.informal ? tag("Informal") : null, word.deleted ? tag("Hidden") : null, waiting ? tag("Change waiting") : null),
+    el("p", {}, word.meaning),
+    el("p", { className: "note" }, filled(word)),
+    waiting ? null : el("div", { className: "actions" },
+      button(word.deleted ? "Show again" : "Hide", () => toggleHidden(word), "quiet"),
+      button("Edit", () => openEditor(word, null))));
+}
+
+const show = (value) => value === true ? "Yes" : value === false ? "No" : value || "(empty)";
+
+function submissionRow(item) {
+  const live = item.status === "pending" && item.target ? words.find((word) => word.id === item.target) : null;
+  const kind = !item.target || (item.status !== "pending" && !live) ? "" : item.deleted ? "Hide" : "Change";
+  const details = el("dl");
+  for (const [field, label] of Object.entries(FIELDS)) {
+    const changed = live && live[field] !== item[field];
+    if (live ? !changed : !item[field]) continue;
+    details.append(el("dt", {}, label),
+      changed ? el("dd", {}, el("del", {}, show(live[field])), " ", el("ins", {}, show(item[field]))) : el("dd", {}, show(item[field])));
+  }
+  const mine = item.submittedBy === session.id;
+  const actions = el("div", { className: "actions" });
+  if (item.status === "pending") {
+    if (mine || isApprover()) actions.append(button("Edit", () => openEditor(item, item), "quiet"));
+    if (isApprover()) {
+      actions.append(button("Reject", (event) => decide(event.target, item, "rejected"), "quiet danger"),
+        button("Approve", (event) => decide(event.target, item, "approved"), "primary"));
+    }
+  }
+  const status = { pending: kind || "New", approved: "Approved", rejected: "Rejected" }[item.status];
+  const when = new Date(item.status === "pending" ? item.created : item.updated).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  return el("li", {},
+    el("div", {}, el("span", { className: "title" }, item.word), tag(status)),
+    details,
+    el("p", { className: "note" }, `By ${item.submittedByName}${item.reviewedByName ? `, decided by ${item.reviewedByName}` : ""}, ${when}`),
+    actions.childElementCount ? actions : null);
+}
+
+function render() {
+  document.querySelectorAll("[data-tab]").forEach((node) => {
+    if (node.dataset.tab === tab) node.setAttribute("aria-current", "page"); else node.removeAttribute("aria-current");
+  });
+  const waiting = pending();
+  $("#waiting-count").textContent = waiting.length ? `(${waiting.length})` : "";
+  const query = $("#search").value.trim().toLowerCase();
+  const source = { words, waiting, decided: submissions.filter((item) => item.status !== "pending").sort((a, b) => b.updated.localeCompare(a.updated)) }[tab];
+  const rows = source.filter((item) => [item.word, item.meaning, item.category].some((text) => text.toLowerCase().includes(query)));
+  const shown = rows.slice(0, 200);
+  $("#list").replaceChildren(...shown.map(tab === "words" ? wordRow : submissionRow));
+  $("#summary").textContent = !source.length ? { words: "No words yet.", waiting: "Nothing is waiting for approval.", decided: "Nothing has been decided yet." }[tab]
+    : !rows.length ? "Nothing matches your search."
+    : rows.length > shown.length ? `Showing the first ${shown.length} of ${rows.length}. Search to narrow it down.`
+    : `${rows.length} ${rows.length === 1 ? "entry" : "entries"}`;
+}
+
+document.querySelectorAll("[data-tab]").forEach((node) => {
+  node.onclick = () => { tab = node.dataset.tab; render(); refresh(); };
+});
+$("#search").oninput = render;
+
+// --- Changes ---
+
+const content = (item) => Object.fromEntries(Object.keys(FIELDS).map((field) => [field, item[field]]));
+const sentMessage = () => isApprover() ? "Saved. It's live for learners now." : "Sent for approval.";
+
+async function toggleHidden(word) {
+  const question = word.deleted ? `Show "${word.word}" to learners again?` : `Hide "${word.word}" from learners? It can be shown again later.`;
+  if (!confirm(question)) return;
+  try {
+    await api("POST", "submissions/records", { ...content(word), target: word.id, deleted: !word.deleted, status: isApprover() ? "approved" : "pending" });
+    toast(sentMessage());
+  } catch (problem) {
+    toast(problem.message);
+  }
+  refresh();
+}
+
+async function decide(control, item, status) {
+  control.disabled = true;
+  try {
+    // Send back what was on screen, so a last-second edit can't be approved unseen.
+    await api("PATCH", `submissions/records/${item.id}`, { ...content(item), status });
+    toast(status === "approved" ? `"${item.word}" is live for learners now.` : `"${item.word}" was rejected.`);
+  } catch (problem) {
+    toast(problem.message);
+  }
+  refresh();
+}
+
+const form = $("#word-form");
+const formError = form.querySelector(".error");
+
+function openEditor(item, submission) {
+  editing = { target: submission ? submission.target : item ? item.id : "", submission, deleted: item ? item.deleted : false };
+  form.reset();
+  formError.textContent = "";
+  for (const field of ["word", "meaning", "category", "example", "answer"]) form[field].value = item ? item[field] : "";
+  form.informal.checked = !!item && item.informal;
+  form.querySelector("h2").textContent = item ? `Edit "${item.word}"` : "Add a word";
+  $("#save").textContent = submission ? "Save changes" : isApprover() ? "Publish" : "Send for approval";
+  preview();
+  $("#editor").showModal();
+  form.word.focus();
+}
+
+function entered() {
+  const value = Object.fromEntries(["word", "meaning", "category", "example", "answer"].map((field) => [field, form[field].value.trim().replace(/\s+/g, " ")]));
+  return { ...value, informal: form.informal.checked, deleted: editing.deleted };
+}
+
+function problemWith(value) {
+  const missing = ["word", "meaning", "category", "example"].find((field) => !value[field]);
+  if (missing) return [missing, `${FIELDS[missing]} is empty.`];
+  if (!/^[^_]*____[^_]*$/.test(value.example)) return ["example", "The sentence needs exactly one blank, written as ____ (four underscores)."];
+  return null;
+}
+
+function preview() {
+  const value = entered();
+  $("#preview").textContent = value.word && /^[^_]*____[^_]*$/.test(value.example) ? `Reads as: ${filled(value)}` : "";
+}
+
+form.oninput = preview;
+$("#add").onclick = () => openEditor(null, null);
+$("#cancel").onclick = () => $("#editor").close();
+$("#blank").onclick = () => {
+  const box = form.example;
+  box.setRangeText("____", box.selectionStart, box.selectionEnd, "end");
+  box.focus();
+  preview();
+};
+
+form.onsubmit = async (event) => {
+  event.preventDefault();
+  const value = entered();
+  const problem = problemWith(value);
+  if (problem) {
+    formError.textContent = problem[1];
+    form[problem[0]].focus();
+    return;
+  }
+  formError.textContent = "";
+  $("#save").disabled = true;
+  try {
+    if (editing.submission) {
+      await api("PATCH", `submissions/records/${editing.submission.id}`, value);
+      toast("Saved. It's still waiting for approval.");
+    } else {
+      await api("POST", "submissions/records", { ...value, target: editing.target, status: isApprover() ? "approved" : "pending" });
+      toast(sentMessage());
+    }
+    $("#editor").close();
+    refresh();
+  } catch (failure) {
+    formError.textContent = failure.message;
+  } finally {
+    $("#save").disabled = false;
+  }
+};
+
+let toastTimer;
+function toast(message) {
+  $("#toast").textContent = message;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("#toast").textContent = ""; }, 5000);
+}
+
+if (session) start(); else signOut();

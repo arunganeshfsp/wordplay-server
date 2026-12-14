@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>WordPlay words</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<main id="signin" hidden>
+  <h1>WordPlay words</h1>
+  <form id="signin-form">
+    <label>Email <input name="email" type="email" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="error" role="alert"></p>
+    <button class="primary">Sign in</button>
+  </form>
+</main>
+
+<div id="home" hidden>
+  <header>
+    <h1>WordPlay words</h1>
+    <span id="who"></span>
+    <button id="signout" class="quiet">Sign out</button>
+  </header>
+  <main>
+    <nav>
+      <button data-tab="words">Words</button>
+      <button data-tab="waiting">Waiting <span id="waiting-count"></span></button>
+      <button data-tab="decided">Decided</button>
+      <button id="add" class="primary">Add word</button>
+    </nav>
+    <input id="search" type="search" placeholder="Search words, meanings or categories" aria-label="Search">
+    <p id="summary" class="note"></p>
+    <ul id="list"></ul>
+  </main>
+</div>
+
+<dialog id="editor">
+  <form id="word-form" novalidate>
+    <h2></h2>
+    <label>Word or phrase <input name="word" maxlength="128" autocomplete="off"></label>
+    <label>Meaning <textarea name="meaning" maxlength="512" rows="2"></textarea></label>
+    <label>Category <input name="category" maxlength="64" list="categories" autocomplete="off"></label>
+    <datalist id="categories"></datalist>
+    <label>Example sentence
+      <textarea name="example" maxlength="512" rows="2"></textarea>
+      <small>Write ____ (four underscores) where the word goes.</small></label>
+    <button type="button" id="blank" class="quiet">Insert blank</button>
+    <label>Answer, only if it differs from the word <input name="answer" maxlength="128" autocomplete="off">
+      <small>For example, "nagging" when the word is "Nag".</small></label>
+    <label class="check"><input name="informal" type="checkbox"> Informal or slang</label>
+    <p id="preview" class="note"></p>
+    <p class="error" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="quiet" id="cancel">Cancel</button>
+      <button class="primary" id="save"></button>
+    </div>
+  </form>
+</dialog>
+<p id="toast" role="status"></p>
+</body>
+</html>

@@ -27,7 +27,7 @@ legend { padding: 0 6px; font-weight: 600; font-size: .92rem; }
 label small, .note { color: var(--soft); font-weight: 400; font-size: .88rem; }
 .check { display: flex; align-items: center; gap: 8px; }
 .check input { width: 20px; height: 20px; }
-input, textarea { width: 100%; padding: 10px; font: inherit; font-weight: 400; color: inherit; background: var(--card); border: 1px solid var(--soft); border-radius: 8px; }
+input, textarea, select { width: 100%; padding: 10px; font: inherit; font-weight: 400; color: inherit; background: var(--card); border: 1px solid var(--soft); border-radius: 8px; }
 textarea { resize: vertical; }
 button { min-height: 44px; padding: 8px 14px; font: inherit; font-weight: 600; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 button:disabled { opacity: .55; cursor: default; }

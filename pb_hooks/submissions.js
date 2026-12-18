@@ -72,6 +72,9 @@ const publish = (app, submission) => {
 // Runs inside a transaction: the word and the submission change together or not at all.
 const prepare = (app, record, auth, isNew) => {
     TEXT.forEach((field) => record.set(field, record.getString(field).trim()));
+    // Groups list categories by exact name, so "weather" joins an existing "Weather".
+    const category = find(app, "words", "category:lower = {:category}", { category: record.getString("category").toLowerCase() });
+    if (category) record.set("category", category.getString("category"));
     record.set("moreSentences", moreSentences(record));
     const asked = record.getString("status");
     if (isNew) {

@@ -118,7 +118,6 @@ async function refresh() {
     // Empty until someone adds a second sentence.
     for (const item of [...words, ...submissions]) item.moreSentences = (item.moreSentences || []).filter((more) => more && typeof more.example === "string");
     words.sort((a, b) => a.word.localeCompare(b.word));
-    $("#categories").replaceChildren(...[...new Set(words.map((word) => word.category))].sort().map((value) => el("option", { value })));
     render();
   } catch (problem) {
     toast(problem.message);
@@ -331,11 +330,39 @@ async function decide(control, item, status) {
 const form = $("#word-form");
 const formError = form.querySelector(".error");
 
+// --- Categories ---
+
+const NEW_CATEGORY = "\u0000new";
+const allCategories = () => [...new Set(words.map((word) => word.category))].sort((a, b) => a.localeCompare(b));
+// "weather" files under an existing "Weather" rather than starting a second category.
+const sameCategory = (name) => allCategories().find((existing) => existing.toLowerCase() === name.toLowerCase()) || name;
+
+function fillCategories(current) {
+  const names = allCategories();
+  if (current && !names.includes(current)) names.push(current);
+  form.categoryChoice.replaceChildren(
+    el("option", { value: "", disabled: true }, "Choose a category"),
+    ...names.map((name) => el("option", { value: name }, name)),
+    el("option", { value: NEW_CATEGORY }, "New category…"));
+  form.categoryChoice.value = current || "";
+  form.category.value = current || "";
+  $("#new-category").hidden = true;
+}
+
+form.categoryChoice.onchange = () => {
+  const adding = form.categoryChoice.value === NEW_CATEGORY;
+  $("#new-category").hidden = !adding;
+  form.category.value = adding ? "" : form.categoryChoice.value;
+  if (adding) form.category.focus();
+  preview();
+};
+
 function openEditor(item, submission) {
   editing = { target: submission ? submission.target : item ? item.id : "", submission, deleted: item ? item.deleted : false };
   form.reset();
   formError.textContent = "";
-  for (const field of ["word", "meaning", "category", "example", "answer"]) form[field].value = item ? item[field] : "";
+  for (const field of ["word", "meaning", "example", "answer"]) form[field].value = item ? item[field] : "";
+  fillCategories(item ? item.category : "");
   $("#more").replaceChildren();
   for (const sentence of item ? item.moreSentences : []) addSentence(sentence);
   $("#add-sentence").disabled = $("#more").childElementCount >= MAX_MORE;
@@ -371,6 +398,7 @@ const sentenceRows = () => [...$("#more").children].map((row) => ({ text: row.qu
 
 function entered() {
   const value = Object.fromEntries(["word", "meaning", "category", "example", "answer"].map((field) => [field, clean(form[field])]));
+  value.category = sameCategory(value.category);
   // Rows left completely empty are simply not sent.
   const moreSentences = sentenceRows().map((row) => ({ example: clean(row.text), answer: clean(row.answer) })).filter((row) => row.example || row.answer);
   return { ...value, moreSentences, informal: form.informal.checked, deleted: editing.deleted };
@@ -378,6 +406,9 @@ function entered() {
 
 function problemWith(value) {
   const missing = ["word", "meaning", "category", "example"].find((field) => !value[field]);
+  if (missing === "category") {
+    return $("#new-category").hidden ? [form.categoryChoice, "Choose a category."] : [form.category, "Type a name for the new category."];
+  }
   if (missing) return [form[missing], `${FIELDS[missing]} is empty.`];
   const oneBlank = "The sentence needs exactly one blank, written as ____ (four underscores).";
   if (!ONE_BLANK.test(value.example)) return [form.example, oneBlank];
@@ -431,7 +462,10 @@ form.onsubmit = async (event) => {
       toast("Saved. It's still waiting for approval.");
     } else {
       await api("POST", "submissions/records", { ...value, target: editing.target, status: isApprover() ? "approved" : "pending" });
-      toast(sentMessage());
+      const fresh = !allCategories().includes(value.category);
+      toast(fresh && isApprover()
+        ? `Saved. "${value.category}" is a new category: tick it for a group on the Groups tab so learners see it.`
+        : sentMessage());
     }
     $("#editor").close();
     refresh();

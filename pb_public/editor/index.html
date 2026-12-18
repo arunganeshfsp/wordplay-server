@@ -46,8 +46,9 @@
     <h2></h2>
     <label>Word or phrase <input name="word" maxlength="128" autocomplete="off"></label>
     <label>Meaning <textarea name="meaning" maxlength="512" rows="2"></textarea></label>
-    <label>Category <input name="category" maxlength="64" list="categories" autocomplete="off"></label>
-    <datalist id="categories"></datalist>
+    <label>Category <select name="categoryChoice"></select></label>
+    <label id="new-category" hidden>New category name <input name="category" maxlength="64" autocomplete="off">
+      <small>Learners see a new category once an approver ticks it for their group on the Groups tab.</small></label>
     <label>Example sentence
       <textarea name="example" maxlength="512" rows="2"></textarea>
       <small>Write ____ (four underscores) where the word goes.</small></label>

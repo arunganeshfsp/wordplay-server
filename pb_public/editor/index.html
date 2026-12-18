@@ -32,6 +32,7 @@
       <button data-tab="words">Words</button>
       <button data-tab="waiting">Waiting <span id="waiting-count"></span></button>
       <button data-tab="decided">Decided</button>
+      <button data-tab="groups" id="groups-tab" hidden>Groups</button>
       <button id="add" class="primary">Add word</button>
     </nav>
     <input id="search" type="search" placeholder="Search words, meanings or categories" aria-label="Search">
@@ -65,6 +66,23 @@
     <div class="actions">
       <button type="button" class="quiet" id="cancel">Cancel</button>
       <button class="primary" id="save"></button>
+    </div>
+  </form>
+</dialog>
+<dialog id="group-editor">
+  <form id="group-form" novalidate>
+    <h2></h2>
+    <label>Group name <input name="name" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <small id="name-hint"></small></label>
+    <fieldset>
+      <legend>Categories this group practises</legend>
+      <div id="group-categories" class="checks"></div>
+    </fieldset>
+    <label class="check"><input name="active" type="checkbox"> On: learners can join and practise</label>
+    <p class="error" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="quiet" id="group-cancel">Cancel</button>
+      <button class="primary" id="group-save">Save</button>
     </div>
   </form>
 </dialog>

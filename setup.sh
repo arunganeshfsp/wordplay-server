@@ -148,6 +148,7 @@ restore_nginx() {
 cat > "$ZONES" <<'EOF'
 limit_req_zone $binary_remote_addr zone=wordplay_api:1m rate=10r/s;
 limit_req_zone $binary_remote_addr zone=wordplay_login:1m rate=6r/m;
+limit_req_zone $binary_remote_addr zone=wordplay_join:1m rate=20r/m;
 EOF
 
 PROXY="proxy_pass http://127.0.0.1:$PORT;
@@ -170,6 +171,13 @@ location /api/collections/words/records {
     $PROXY
 }
 
+# Apps look up their learner group by name. Slowed down so names can't be guessed quickly.
+location /api/wordplay/groups/ {
+    limit_except GET { deny all; }
+    limit_req zone=wordplay_join burst=10 nodelay;
+    $PROXY
+}
+
 # The word-entry page. PocketBase checks the login and role on every request.
 location = /editor {
     return 301 /editor/;
@@ -185,6 +193,16 @@ location /editor/ {
 }
 location /api/collections/submissions/records {
     limit_except GET POST PATCH { deny all; }
+    limit_req zone=wordplay_api burst=40 nodelay;
+    $PROXY
+}
+location /api/collections/groups/records {
+    limit_except GET POST PATCH { deny all; }
+    limit_req zone=wordplay_api burst=40 nodelay;
+    $PROXY
+}
+location = /api/wordplay/next-group-name {
+    limit_except GET { deny all; }
     limit_req zone=wordplay_api burst=40 nodelay;
     $PROXY
 }

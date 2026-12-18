@@ -10,6 +10,7 @@ let session = null;
 try { session = JSON.parse(sessionStorage.getItem(KEY)); } catch { /* sign in again */ }
 let words = [];
 let submissions = [];
+let groups = [];
 let tab = "words";
 let editing = null;
 
@@ -62,8 +63,11 @@ function signOut() {
   session = null;
   words = [];
   submissions = [];
+  groups = [];
+  $("#toast").textContent = "";
   sessionStorage.removeItem(KEY);
   if ($("#editor").open) $("#editor").close();
+  if ($("#group-editor").open) $("#group-editor").close();
   $("#home").hidden = true;
   $("#signin").hidden = false;
 }
@@ -104,7 +108,13 @@ async function refresh() {
     const result = await api("POST", "editors/auth-refresh");
     session = { ...session, token: result.token, role: result.record.role };
     sessionStorage.setItem(KEY, JSON.stringify(session));
-    [words, submissions] = await Promise.all([all("words", { sort: "word" }), all("submissions", { sort: "-created" })]);
+    [words, submissions, groups] = await Promise.all([
+      all("words", { sort: "word" }),
+      all("submissions", { sort: "-created" }),
+      isApprover() ? all("groups", { sort: "-created" }) : [],
+    ]);
+    $("#groups-tab").hidden = !isApprover();
+    if (tab === "groups" && !isApprover()) tab = "words";
     // Empty until someone adds a second sentence.
     for (const item of [...words, ...submissions]) item.moreSentences = (item.moreSentences || []).filter((more) => more && typeof more.example === "string");
     words.sort((a, b) => a.word.localeCompare(b.word));
@@ -180,6 +190,90 @@ function submissionRow(item) {
     actions.childElementCount ? actions : null);
 }
 
+// --- Groups ---
+
+const categoryNames = () => [...new Set(words.filter((word) => !word.deleted).map((word) => word.category))].sort();
+const wordCount = (names) => words.filter((word) => !word.deleted && names.includes(word.category)).length;
+
+function groupRow(group) {
+  const names = group.categories || [];
+  return el("li", {},
+    el("div", {}, el("span", { className: "title" }, group.name), tag(group.active ? "On" : "Off")),
+    el("p", {}, names.length ? names.join(", ") : "No categories yet"),
+    el("p", { className: "note" }, `${wordCount(names)} words for learners`),
+    el("div", { className: "actions" },
+      button(group.active ? "Switch off" : "Switch on", () => setGroupActive(group), "quiet"),
+      button("Edit", () => openGroup(group))));
+}
+
+let editingGroup = null;
+const groupForm = $("#group-form");
+const groupError = groupForm.querySelector(".error");
+
+async function openGroup(group) {
+  editingGroup = group;
+  groupForm.reset();
+  groupError.textContent = "";
+  const chosen = group ? group.categories || [] : [];
+  // Keep categories a group still has even if no word uses them right now.
+  const names = [...new Set([...categoryNames(), ...chosen])].sort();
+  $("#group-categories").replaceChildren(...names.map((name) =>
+    el("label", { className: "check" }, el("input", { type: "checkbox", value: name, checked: chosen.includes(name) }),
+      ` ${name} (${wordCount([name])})`)));
+  groupForm.name.value = group ? group.name : "";
+  groupForm.name.disabled = !!group;
+  groupForm.active.checked = group ? group.active : true;
+  groupForm.querySelector("h2").textContent = group ? `Edit ${group.name}` : "New group";
+  $("#name-hint").textContent = group ? "Learners have typed this name, so it can't change." : "";
+  $("#group-editor").showModal();
+  if (group) return;
+  groupForm.name.focus();
+  try {
+    const { name } = await api("GET", "../wordplay/next-group-name");
+    groupForm.name.placeholder = name;
+    $("#name-hint").textContent = `Leave empty to use ${name}. Learners type this name in the app.`;
+  } catch {
+    $("#name-hint").textContent = "Leave empty for an automatic name. Learners type this name in the app.";
+  }
+}
+
+groupForm.onsubmit = async (event) => {
+  event.preventDefault();
+  const categories = [...$("#group-categories").querySelectorAll("input:checked")].map((box) => box.value);
+  const body = { categories, active: groupForm.active.checked };
+  $("#group-save").disabled = true;
+  try {
+    if (editingGroup) {
+      await api("PATCH", `groups/records/${editingGroup.id}`, body);
+      toast(`Saved. Learners in ${editingGroup.name} get the change the next time they open the app.`);
+    } else {
+      const created = await api("POST", "groups/records", { ...body, name: groupForm.name.value.trim().toLowerCase() });
+      toast(`Group ${created.name} is ready. Learners type ${created.name} in the app.`);
+    }
+    $("#group-editor").close();
+    refresh();
+  } catch (failure) {
+    groupError.textContent = failure.message;
+  } finally {
+    $("#group-save").disabled = false;
+  }
+};
+$("#group-cancel").onclick = () => $("#group-editor").close();
+
+async function setGroupActive(group) {
+  const question = group.active
+    ? `Switch ${group.name} off? Learners in it will be asked for another group the next time they open the app.`
+    : `Switch ${group.name} on again?`;
+  if (!confirm(question)) return;
+  try {
+    await api("PATCH", `groups/records/${group.id}`, { categories: group.categories || [], active: !group.active });
+    toast(group.active ? `${group.name} is off.` : `${group.name} is on.`);
+  } catch (problem) {
+    toast(problem.message);
+  }
+  refresh();
+}
+
 function render() {
   document.querySelectorAll("[data-tab]").forEach((node) => {
     if (node.dataset.tab === tab) node.setAttribute("aria-current", "page"); else node.removeAttribute("aria-current");
@@ -187,11 +281,14 @@ function render() {
   const waiting = pending();
   $("#waiting-count").textContent = waiting.length ? `(${waiting.length})` : "";
   const query = $("#search").value.trim().toLowerCase();
-  const source = { words, waiting, decided: submissions.filter((item) => item.status !== "pending").sort((a, b) => b.updated.localeCompare(a.updated)) }[tab];
-  const rows = source.filter((item) => [item.word, item.meaning, item.category].some((text) => text.toLowerCase().includes(query)));
+  const source = { words, groups, waiting, decided: submissions.filter((item) => item.status !== "pending").sort((a, b) => b.updated.localeCompare(a.updated)) }[tab];
+  const searchable = (item) => tab === "groups" ? [item.name, ...(item.categories || [])] : [item.word, item.meaning, item.category];
+  const rows = source.filter((item) => searchable(item).some((text) => text.toLowerCase().includes(query)));
+  $("#add").textContent = tab === "groups" ? "New group" : "Add word";
+  $("#search").placeholder = tab === "groups" ? "Search groups or categories" : "Search words, meanings or categories";
   const shown = rows.slice(0, 200);
-  $("#list").replaceChildren(...shown.map(tab === "words" ? wordRow : submissionRow));
-  $("#summary").textContent = !source.length ? { words: "No words yet.", waiting: "Nothing is waiting for approval.", decided: "Nothing has been decided yet." }[tab]
+  $("#list").replaceChildren(...shown.map({ words: wordRow, groups: groupRow }[tab] || submissionRow));
+  $("#summary").textContent = !source.length ? { words: "No words yet.", groups: "No groups yet. Use New group to make one.", waiting: "Nothing is waiting for approval.", decided: "Nothing has been decided yet." }[tab]
     : !rows.length ? "Nothing matches your search."
     : rows.length > shown.length ? `Showing the first ${shown.length} of ${rows.length}. Search to narrow it down.`
     : `${rows.length} ${rows.length === 1 ? "entry" : "entries"}`;
@@ -302,7 +399,7 @@ function preview() {
 }
 
 form.oninput = preview;
-$("#add").onclick = () => openEditor(null, null);
+$("#add").onclick = () => tab === "groups" ? openGroup(null) : openEditor(null, null);
 $("#cancel").onclick = () => $("#editor").close();
 $("#add-sentence").onclick = () => {
   addSentence({ example: "", answer: "" }).focus();

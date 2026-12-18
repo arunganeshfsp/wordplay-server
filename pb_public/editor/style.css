@@ -22,6 +22,8 @@ legend { padding: 0 6px; font-weight: 600; font-size: .92rem; }
 .sentence .actions { margin: 0; justify-content: flex-start; }
 #more:empty { display: none; }
 #add-sentence { justify-self: start; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px 12px; }
+.checks .check { font-weight: 400; min-height: 44px; }
 label small, .note { color: var(--soft); font-weight: 400; font-size: .88rem; }
 .check { display: flex; align-items: center; gap: 8px; }
 .check input { width: 20px; height: 20px; }
